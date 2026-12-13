@@ -10,9 +10,13 @@ Prérequis : Node.js 20.19+ ou 22.12+, npm. Puis `npm install`, `npm run dev`. P
 
 La progression est conservée dans IndexedDB sur cet appareil. Le menu Données permet l’export JSON et l’import avec contrôle de version. Les totaux de progression combinent à parts égales les catégories suivies (moyenne des taux par catégorie) ; chaque catégorie garde son propre compteur. Ce choix est visible et explicable, mais le jeu ne définit pas lui-même un pourcentage global unique.
 
-La carte est volontairement un index régional, pas une carte géographique complète : aucun emplacement détaillé n’est publié tant que ses coordonnées et noms français n’ont pas été contrôlés. Les fiches d’encyclopédie sont un carnet personnel à compléter, et les exemples de recettes ne constituent pas encore la liste complète. Ces limites évitent de présenter des données inventées comme vérifiées.
+L’encyclopédie contient actuellement 33 fiches candidates d’échos sur les 127 annoncés par les guides. Leurs noms, fonctions et repères ne sont pas tous vérifiés dans le jeu. Les illustrations sont des pictogrammes originaux provisoires, pas des images représentatives de chaque objet.
 
-Les 69 recettes correspondent aux recettes listées (59 smoothies + 10 potions) ; le mélange raté « Smoothie malheureux » est exclu. Les totaux de base (127 échos, 40 fragments, 150 cristaux, 25 tampons, 50 quêtes, 6 automates, 4 flacons, 8 donjons) sont repris de guides de complétion.
+La carte actuelle est un index régional et ne contient ni fond cartographique ni coordonnées vérifiées. Les filtres des autres catégories sont des emplacements d’interface : les fiches et les données de recettes ne sont pas encore renseignées. Les 69 recettes annoncées par les guides (59 smoothies et 10 potions) ne sont donc pas encore présentes dans l’application. Les totaux de progression proviennent de références externes et doivent être confirmés avant d’être considérés définitifs.
+
+## Vérifications
+
+`npm run build` lance la vérification TypeScript puis le build Vite/PWA. Aucun script de tests automatisés n’est configuré pour le moment. Le contrôle iPhone réel (installation depuis Safari, fonctionnement hors ligne après installation et tailles d’écran physiques) reste à effectuer sur appareil.
 
 ## Références
 
@@ -23,4 +27,4 @@ Les 69 recettes correspondent aux recettes listées (59 smoothies + 10 potions) 
 
 ## Publication
 
-Le dépôt Git local peut être publié avec une action GitHub Pages à configurer après validation. Aucun dépôt distant n’est créé et rien n’est déployé sans authentification valide et confirmation explicite.
+Le dépôt existant est relié à GitHub. Le workflow GitHub Pages est déclenché manuellement (`workflow_dispatch`) et construit puis déploie le site. Ne le déclenchez qu’après validation explicite d’une publication.
