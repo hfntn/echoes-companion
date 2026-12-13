@@ -11,3 +11,8 @@
 .filter-heart{background:#bd6773}.filter-crystal{background:#73a0b6}.filter-stamp{background:#c39b44}.filter-cave,.filter-dungeon{background:#777f70}.filter-shop{background:#a67854}
 
 .entry-function{padding:10px 12px;margin:10px 0;border-radius:12px;background:#edf0e3}.entry-function p{margin:5px 0 0;font-size:10px;line-height:1.5;color:#52675a}.dark .entry-function{background:#2b4035}.dark .entry-function p{color:#d2dbc8}
+
+/* Respect the iPhone status-bar inset in Safari's standalone display. */
+.topbar{height:calc(72px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)}
+
+.count-control button:disabled{opacity:.42;cursor:not-allowed}
