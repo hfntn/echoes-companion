@@ -3,6 +3,7 @@ import { openDB } from 'idb';
 const NAME = 'echoes-companion';
 const STORE = 'state';
 const KEY = 'save-v1';
+const CORRUPT_BACKUP_KEY = 'save-v1-corrupt-backup';
 
 export type Save = {
   schema: 1;
@@ -16,6 +17,11 @@ export type Save = {
   lastSection: string;
   dark: boolean;
 };
+
+export type ReadSaveOutcome =
+  | { status: 'ok'; save: Save }
+  | { status: 'corrupt'; save: Save; backupSaved: boolean }
+  | { status: 'unavailable'; save: Save };
 
 export const emptySave = (): Save => ({
   schema: 1,
@@ -69,13 +75,50 @@ async function db() {
   return openDB(NAME, 1, { upgrade(database) { database.createObjectStore(STORE); } });
 }
 
-export async function readSave(): Promise<Save> {
+function triggerJsonDownload(payload: unknown, filename: string): void {
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement('a');
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/**
+ * Lit la sauvegarde locale en distinguant absence de données, corruption et stockage bloqué.
+ * En cas d'échec de validation, l'ancienne valeur brute est mise à l'abri sans écraser save-v1.
+ */
+export async function readSaveOutcome(): Promise<ReadSaveOutcome> {
+  let database: Awaited<ReturnType<typeof db>>;
+  let stored: unknown;
   try {
-    const stored: unknown = await (await db()).get(STORE, KEY);
-    return stored === undefined ? emptySave() : normalizeSave(stored);
+    database = await db();
+    stored = await database.get(STORE, KEY);
   } catch {
-    return emptySave();
+    return { status: 'unavailable', save: emptySave() };
   }
+
+  if (stored === undefined) {
+    return { status: 'ok', save: emptySave() };
+  }
+
+  try {
+    return { status: 'ok', save: normalizeSave(stored) };
+  } catch {
+    let backupSaved = false;
+    try {
+      await database.put(STORE, stored, CORRUPT_BACKUP_KEY);
+      backupSaved = true;
+    } catch {
+      backupSaved = false;
+    }
+    return { status: 'corrupt', save: emptySave(), backupSaved };
+  }
+}
+
+export async function readSave(): Promise<Save> {
+  return (await readSaveOutcome()).save;
 }
 
 export async function writeSave(value: Save): Promise<void> {
@@ -85,13 +128,18 @@ export async function writeSave(value: Save): Promise<void> {
 }
 
 export async function exportSave(value: Save): Promise<void> {
-  const blob = new Blob([JSON.stringify(normalizeSave(value), null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.download = 'echoes-companion-sauvegarde.json';
-  anchor.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  triggerJsonDownload(normalizeSave(value), 'echoes-companion-sauvegarde.json');
+}
+
+export async function exportCorruptBackup(): Promise<boolean> {
+  try {
+    const raw: unknown = await (await db()).get(STORE, CORRUPT_BACKUP_KEY);
+    if (raw === undefined) return false;
+    triggerJsonDownload(raw, 'echoes-companion-secours-brut.json');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 export async function importSave(file: File): Promise<Save> {
